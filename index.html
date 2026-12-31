@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm Under Pressure</title>
+<style>
+:root{--bg:#e6eef2;--ink:#14323f;--card:#fff;--sea:#1f6f78;--sun:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:24px 20px;text-align:center}
+h1{font:600 2rem/1.15 Georgia,serif;margin:.3em 0}
+svg{width:170px}
+#breath{transform-origin:80px 80px}
+.on #breath{animation:b 10s ease-in-out infinite}
+@keyframes b{0%,100%{transform:scale(.75)}40%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.on #breath{animation:none}}
+button,a.btn{display:block;width:100%;margin:10px 0;padding:14px;border:2px solid var(--sea);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+button.main{background:var(--sea);color:#fff}
+#help{border-top:2px solid var(--sea);margin-top:24px;padding-top:8px;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 160 160" role="img" aria-label="A person sitting calmly in front of the sun">
+<circle id="breath" cx="80" cy="80" r="66" fill="#f2c14e"/>
+<circle cx="80" cy="52" r="20" fill="#14323f"/>
+<path d="M52 126q0-50 28-50t28 50z" fill="#1f6f78"/>
+<path d="M36 134q44-30 88 0q-44 14-88 0z" fill="#14323f"/>
+<path d="M72 52q4 4 7 0M84 52q4 4 7 0" stroke="#fff" stroke-width="2" fill="none"/>
+</svg>
+<h1 id="title"></h1>
+<p id="text" aria-live="polite"></p>
+<div id="choices"></div>
+<div id="help">
+<p>In danger, or thinking of harming yourself? Get help now.</p>
+<a class="btn" href="tel:0800567567">Call SADAG 0800 567 567 (South Africa)</a>
+<a class="btn" href="tel:112">Emergency: 112 from a mobile</a>
+</div>
+</main>
+<script>
+const situations={
+ "Work or study pressure":"Write down the one task that matters most. Do only its first 10 minutes.",
+ "Money worries":"Write down the next payment that is due, and one person or service you can ask about it.",
+ "Relationship trouble":"Wait before replying. Write what you need in one calm sentence.",
+ "Loss or grief":"There is no deadline for grief. Message someone you trust and say you would like company.",
+ "Feeling low":"Tell one person how you have been. If this lasts two weeks or more, see a doctor or counsellor.",
+ "Everything at once":"Pick only the next thing. The rest can wait a few minutes. Ask someone to sit with you if you can."
+};
+const $=id=>document.getElementById(id);
+function show(title,text,buttons){
+ $("title").textContent=title;$("text").textContent=text;
+ $("choices").replaceChildren(...buttons.map(([label,go],i)=>{
+  const b=document.createElement("button");b.textContent=label;b.onclick=go;
+  if(buttons.length===1)b.className="main";return b;
+ }));
+}
+function home(){
+ document.body.classList.remove("on");
+ show("Calm Under Pressure","What are you going through right now?",Object.keys(situations).map(k=>[k,()=>breathe(k)]));
+}
+function breathe(k){
+ document.body.classList.add("on");
+ show("Breathe with me","Breathe in as the sun grows (4 seconds), out as it shrinks (6 seconds). Stop if you feel dizzy.",[["I’m ready for the next step",()=>ground(k)]]);
+}
+function ground(k){
+ document.body.classList.remove("on");
+ show("Notice where you are","Name 5 things you see, 4 you can feel, 3 you hear, 2 you smell and 1 you taste.",[["Done",()=>step(k)]]);
+}
+function step(k){show("One small step",situations[k],[["Start again",home]]);}
+home();
+</script>
+</body>
+</html>
